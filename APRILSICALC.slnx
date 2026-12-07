@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="APRILSI.Application/APRILSI.Application.csproj" />
+  <Project Path="APRILSI.Functions/APRILSI.Functions.csproj" />
+</Solution>
