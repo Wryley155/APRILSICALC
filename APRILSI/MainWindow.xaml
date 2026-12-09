@@ -1,0 +1,1201 @@
+﻿<Window x:Class="APRILSI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:converters="clr-namespace:APRILSI.Converters"
+        Title="Regula Falsi — Numerical Root Solver"
+        Width="1300"
+        Height="860"
+        MinWidth="1040"
+        MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI"
+        Foreground="#341F47">
+
+    <Window.Resources>
+        <!-- Converters -->
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+        <converters:DecimalFormatConverter x:Key="DecimalFormatConverter" />
+
+        <!-- Palette: Pastel Pink & Light Purple -->
+        <LinearGradientBrush x:Key="AppBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#FDF5FA" Offset="0.0" />
+            <GradientStop Color="#F6F0FB" Offset="0.55" />
+            <GradientStop Color="#F9F2FA" Offset="1.0" />
+        </LinearGradientBrush>
+
+        <LinearGradientBrush x:Key="HeaderBackgroundBrush" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#FFFFFF" Offset="0.0" />
+            <GradientStop Color="#FBF3FA" Offset="0.6" />
+            <GradientStop Color="#F4ECFB" Offset="1.0" />
+        </LinearGradientBrush>
+
+        <LinearGradientBrush x:Key="ResultCardBrush" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#FFF5FA" Offset="0.0" />
+            <GradientStop Color="#F5EEFC" Offset="1.0" />
+        </LinearGradientBrush>
+
+        <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="InputBackgroundBrush" Color="#FCF9FE" />
+        <SolidColorBrush x:Key="BorderBrushSoft" Color="#E4D6EE" />
+        <SolidColorBrush x:Key="BorderBrushAccent" Color="#EAB9D4" />
+        <SolidColorBrush x:Key="PrimaryLavenderBrush" Color="#8864B0" />
+        <SolidColorBrush x:Key="PrimaryLavenderHoverBrush" Color="#75519E" />
+        <SolidColorBrush x:Key="PrimaryLavenderPressedBrush" Color="#63408B" />
+        <SolidColorBrush x:Key="SecondaryButtonBrush" Color="#F5ECF9" />
+        <SolidColorBrush x:Key="SecondaryButtonHoverBrush" Color="#ECE0F4" />
+        <SolidColorBrush x:Key="SecondaryButtonPressedBrush" Color="#DFCEEC" />
+        <SolidColorBrush x:Key="AccentPinkBrush" Color="#F9DCEB" />
+        <SolidColorBrush x:Key="AccentPinkDeepBrush" Color="#A64273" />
+        <SolidColorBrush x:Key="DarkPlumTextBrush" Color="#341F47" />
+        <SolidColorBrush x:Key="MutedPlumTextBrush" Color="#6E5582" />
+        <SolidColorBrush x:Key="TableHeaderBrush" Color="#F2E9FA" />
+        <SolidColorBrush x:Key="TableAltRowBrush" Color="#FBF8FE" />
+        <SolidColorBrush x:Key="TableGridLineBrush" Color="#EDE3F5" />
+        <SolidColorBrush x:Key="ErrorBackgroundBrush" Color="#FDEAF0" />
+        <SolidColorBrush x:Key="ErrorBorderBrush" Color="#E59BB5" />
+        <SolidColorBrush x:Key="ErrorTextBrush" Color="#851D43" />
+        <SolidColorBrush x:Key="BadgeLavenderBgBrush" Color="#ECE2F8" />
+        <SolidColorBrush x:Key="BadgeLavenderBorderBrush" Color="#C9B3E6" />
+        <SolidColorBrush x:Key="BadgeLavenderTextBrush" Color="#48286D" />
+        <SolidColorBrush x:Key="BadgePinkBgBrush" Color="#FCE5F0" />
+        <SolidColorBrush x:Key="BadgePinkBorderBrush" Color="#E8AFCB" />
+        <SolidColorBrush x:Key="BadgePinkTextBrush" Color="#7F2451" />
+        <SolidColorBrush x:Key="StepCardBgBrush" Color="#FCF9FE" />
+
+        <!-- Subtle Purple-Tinted Shadow -->
+        <DropShadowEffect x:Key="SoftPurpleShadow"
+                          Color="#8E6EB0"
+                          Opacity="0.12"
+                          BlurRadius="16"
+                          ShadowDepth="3"
+                          Direction="270" />
+
+        <!-- Reusable Card Style -->
+        <Style x:Key="DashboardCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource CardBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Padding" Value="20" />
+            <Setter Property="Effect" Value="{StaticResource SoftPurpleShadow}" />
+        </Style>
+
+        <!-- Input Label Style -->
+        <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource DarkPlumTextBrush}" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+
+        <!-- Section Heading Style -->
+        <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource DarkPlumTextBrush}" />
+        </Style>
+
+        <!-- Rounded TextBox Style -->
+        <Style x:Key="RoundedTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="{StaticResource InputBackgroundBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource DarkPlumTextBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
+            <Setter Property="BorderThickness" Value="1.2" />
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="Padding" Value="11,8" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="CaretBrush" Value="{StaticResource PrimaryLavenderBrush}" />
+            <Setter Property="SelectionBrush" Value="#DFC9F2" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="TextBoxBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="9"
+                                SnapsToDevicePixels="True">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="0"
+                                          Focusable="False"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Hidden" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TextBoxBorder" Property="BorderBrush" Value="#C4A6E0" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="TextBoxBorder" Property="BorderBrush" Value="{StaticResource PrimaryLavenderBrush}" />
+                                <Setter TargetName="TextBoxBorder" Property="Background" Value="#FFFFFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Primary Lavender Button -->
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource PrimaryLavenderBrush}" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="18,10" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BtnBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Background" Value="{StaticResource PrimaryLavenderHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Background" Value="{StaticResource PrimaryLavenderPressedBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.55" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Secondary Soft Lilac Button -->
+        <Style x:Key="SecondaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource SecondaryButtonBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource DarkPlumTextBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
+            <Setter Property="BorderThickness" Value="1.2" />
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="18,10" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BtnBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Background" Value="{StaticResource SecondaryButtonHoverBrush}" />
+                                <Setter TargetName="BtnBorder" Property="BorderBrush" Value="#CBB0E2" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Background" Value="{StaticResource SecondaryButtonPressedBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- DataGrid Styles -->
+        <Style x:Key="NumericCellTextStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Consolas" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Foreground" Value="{StaticResource DarkPlumTextBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Padding" Value="10,6" />
+        </Style>
+
+        <Style x:Key="IterationDataGridStyle" TargetType="DataGrid">
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="RowBackground" Value="#FFFFFF" />
+            <Setter Property="AlternatingRowBackground" Value="{StaticResource TableAltRowBrush}" />
+            <Setter Property="GridLinesVisibility" Value="Horizontal" />
+            <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource TableGridLineBrush}" />
+            <Setter Property="HeadersVisibility" Value="Column" />
+            <Setter Property="RowHeight" Value="34" />
+            <Setter Property="IsReadOnly" Value="True" />
+            <Setter Property="CanUserAddRows" Value="False" />
+            <Setter Property="CanUserDeleteRows" Value="False" />
+            <Setter Property="CanUserReorderColumns" Value="False" />
+            <Setter Property="CanUserSortColumns" Value="False" />
+            <Setter Property="AutoGenerateColumns" Value="False" />
+            <Setter Property="SelectionMode" Value="Single" />
+            <Setter Property="SelectionUnit" Value="FullRow" />
+            <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="ColumnHeaderStyle">
+                <Setter.Value>
+                    <Style TargetType="DataGridColumnHeader">
+                        <Setter Property="Background" Value="{StaticResource TableHeaderBrush}" />
+                        <Setter Property="Foreground" Value="{StaticResource DarkPlumTextBrush}" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                        <Setter Property="FontSize" Value="12.5" />
+                        <Setter Property="Padding" Value="10,9" />
+                        <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
+                        <Setter Property="BorderThickness" Value="0,0,0,1" />
+                        <Setter Property="HorizontalContentAlignment" Value="Center" />
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="CellStyle">
+                <Setter.Value>
+                    <Style TargetType="DataGridCell">
+                        <Setter Property="BorderThickness" Value="0" />
+                        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                        <Style.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#F5E7FB" />
+                                <Setter Property="Foreground" Value="{StaticResource DarkPlumTextBrush}" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Step Formula Monospace Text Style -->
+        <Style x:Key="FormulaLineStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Consolas" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Foreground" Value="{StaticResource DarkPlumTextBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,2,0,2" />
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="{StaticResource AppBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Application Header -->
+        <Border Grid.Row="0"
+                Background="{StaticResource HeaderBackgroundBrush}"
+                BorderBrush="{StaticResource BorderBrushSoft}"
+                BorderThickness="0,0,0,1"
+                Padding="28,18">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Regula Falsi"
+                                   FontSize="24"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource DarkPlumTextBrush}" />
+                        <Border Background="{StaticResource AccentPinkBrush}"
+                                BorderBrush="{StaticResource BorderBrushAccent}"
+                                BorderThickness="1"
+                                CornerRadius="12"
+                                Padding="10,3"
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="Numerical Root Solver"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource AccentPinkDeepBrush}" />
+                        </Border>
+                    </StackPanel>
+
+                    <TextBlock Text="Find a real root with confidence."
+                               FontSize="14"
+                               Foreground="{StaticResource MutedPlumTextBrush}"
+                               Margin="0,4,0,0" />
+                </StackPanel>
+
+                <Border Grid.Column="1"
+                        Background="{StaticResource BadgeLavenderBgBrush}"
+                        BorderBrush="{StaticResource BadgeLavenderBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="14,8"
+                        VerticalAlignment="Center">
+                    <TextBlock Text="False Position Method  •  f(x) = 0"
+                               FontSize="12.5"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource BadgeLavenderTextBrush}" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Main Two-Column Dashboard -->
+        <Grid Grid.Row="1" Margin="24,20,24,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="370" MinWidth="320" />
+                <ColumnDefinition Width="20" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT COLUMN: Inputs, Actions, and Validation Errors -->
+            <ScrollViewer Grid.Column="0"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled"
+                          Padding="0,0,4,0">
+                <StackPanel>
+                    <Border Style="{StaticResource DashboardCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Equation &amp; Parameters"
+                                       Style="{StaticResource SectionTitleStyle}"
+                                       Margin="0,0,0,4" />
+                            <TextBlock Text="Enter a nonlinear function f(x) and a sign-changing bracket."
+                                       FontSize="12.5"
+                                       Foreground="{StaticResource MutedPlumTextBrush}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,16" />
+
+                            <!-- Equation Input -->
+                            <TextBlock Text="Equation f(x)" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Text="{Binding Equation, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource RoundedTextBoxStyle}"
+                                     FontFamily="Consolas"
+                                     FontSize="14" />
+                            <TextBlock Text="Supports +, -, *, /, ^, implicit multiplication (e.g., 2x), pi, e, sin, cos, tan, asin, acos, atan, sqrt, abs, exp, ln, log, log10, pow(x, y)."
+                                       FontSize="11.5"
+                                       Foreground="{StaticResource MutedPlumTextBrush}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,6,0,14" />
+
+                            <!-- Initial Boundaries X0 and Xa -->
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Initial boundary X₀" Style="{StaticResource FieldLabelStyle}" />
+                                    <TextBox Text="{Binding X0, UpdateSourceTrigger=PropertyChanged}"
+                                             Style="{StaticResource RoundedTextBoxStyle}"
+                                             FontFamily="Consolas" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Initial boundary Xₐ" Style="{StaticResource FieldLabelStyle}" />
+                                    <TextBox Text="{Binding Xa, UpdateSourceTrigger=PropertyChanged}"
+                                             Style="{StaticResource RoundedTextBoxStyle}"
+                                             FontFamily="Consolas" />
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Decimal Places & Max Iterations -->
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Decimal places (0–12)" Style="{StaticResource FieldLabelStyle}" />
+                                    <Border Background="{StaticResource InputBackgroundBrush}"
+                                            BorderBrush="{StaticResource BorderBrushSoft}"
+                                            BorderThickness="1.2"
+                                            CornerRadius="9"
+                                            Padding="4,2">
+                                        <ComboBox ItemsSource="{Binding DecimalPlaceOptions}"
+                                                  SelectedItem="{Binding DecimalPlaces, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                  Background="Transparent"
+                                                  BorderThickness="0"
+                                                  Foreground="{StaticResource DarkPlumTextBrush}"
+                                                  FontFamily="Consolas"
+                                                  FontSize="13.5"
+                                                  Padding="6,5" />
+                                    </Border>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Max iterations (1–500)" Style="{StaticResource FieldLabelStyle}" />
+                                    <TextBox Text="{Binding MaximumIterations, UpdateSourceTrigger=PropertyChanged}"
+                                             Style="{StaticResource RoundedTextBoxStyle}"
+                                             FontFamily="Consolas" />
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Absolute Error Tolerance -->
+                            <TextBlock Text="Absolute error tolerance (&gt; 0)" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Text="{Binding Tolerance, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource RoundedTextBoxStyle}"
+                                     FontFamily="Consolas"
+                                     Margin="0,0,0,20" />
+
+                            <!-- Action Buttons -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <Button Grid.Column="0"
+                                        Content="Calculate Root"
+                                        Command="{Binding CalculateCommand}"
+                                        Style="{StaticResource PrimaryButtonStyle}"
+                                        IsDefault="True" />
+
+                                <Button Grid.Column="2"
+                                        Content="Reset"
+                                        Command="{Binding ResetCommand}"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        MinWidth="96" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Validation Error Panel -->
+                    <Border Margin="0,16,0,0"
+                            Background="{StaticResource ErrorBackgroundBrush}"
+                            BorderBrush="{StaticResource ErrorBorderBrush}"
+                            BorderThickness="1.2"
+                            CornerRadius="12"
+                            Padding="16"
+                            Visibility="{Binding HasError, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel>
+                            <TextBlock Text="Validation / Calculation Notice"
+                                       FontSize="13"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource ErrorTextBrush}"
+                                       Margin="0,0,0,4" />
+                            <TextBlock Text="{Binding ErrorMessage}"
+                                       FontSize="13"
+                                       Foreground="{StaticResource ErrorTextBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- RIGHT COLUMN: Result Card, Sign-Change Check, DataGrid, and Solution Breakdown -->
+            <ScrollViewer Grid.Column="2"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled"
+                          Padding="0,0,4,0">
+                <StackPanel>
+
+                    <!-- Empty-State Welcome Card (shown before a result or error exists) -->
+                    <Border CornerRadius="14"
+                            Padding="28"
+                            Margin="0,0,0,16"
+                            Background="{StaticResource ResultCardBrush}"
+                            BorderBrush="{StaticResource BorderBrushAccent}"
+                            BorderThickness="1"
+                            Effect="{StaticResource SoftPurpleShadow}">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding HasResult}" Value="False" />
+                                            <Condition Binding="{Binding HasSignChangeInfo}" Value="False" />
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel>
+                            <TextBlock Text="Ready to solve f(x) = 0"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource DarkPlumTextBrush}" />
+                            <TextBlock Text="Review the default inputs on the left (x^3 - x - 2 on [1, 2]) or enter your own equation, then select Calculate Root to view the sign-change validation, full iteration table, and step-by-step Regula Falsi breakdown."
+                                       FontSize="13.5"
+                                       Foreground="{StaticResource MutedPlumTextBrush}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Final Result Card -->
+                    <Border Margin="0,0,0,16"
+                            Background="{StaticResource ResultCardBrush}"
+                            BorderBrush="{StaticResource BorderBrushAccent}"
+                            BorderThickness="1.2"
+                            CornerRadius="14"
+                            Padding="22"
+                            Effect="{StaticResource SoftPurpleShadow}"
+                            Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Header + Status Badge -->
+                            <Grid Grid.Row="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Final Root Estimate"
+                                               FontSize="12.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource MutedPlumTextBrush}" />
+                                    <TextBlock FontSize="28"
+                                               FontWeight="Bold"
+                                               FontFamily="Consolas"
+                                               Foreground="{StaticResource DarkPlumTextBrush}"
+                                               Margin="0,4,0,0">
+                                        <Run Text="x ≈ " />
+                                        <Run Text="{Binding FormattedApproximateRoot, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+
+                                <!-- Dynamic Status Pill -->
+                                <Border Grid.Column="1"
+                                        CornerRadius="14"
+                                        Padding="14,6"
+                                        BorderThickness="1"
+                                        VerticalAlignment="Top">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="{StaticResource BadgePinkBgBrush}" />
+                                            <Setter Property="BorderBrush" Value="{StaticResource BadgePinkBorderBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasConverged}" Value="True">
+                                                    <Setter Property="Background" Value="{StaticResource BadgeLavenderBgBrush}" />
+                                                    <Setter Property="BorderBrush" Value="{StaticResource BadgeLavenderBorderBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding ResultStatus}"
+                                               FontSize="12.5"
+                                               FontWeight="Bold">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{StaticResource BadgePinkTextBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding HasConverged}" Value="True">
+                                                        <Setter Property="Foreground" Value="{StaticResource BadgeLavenderTextBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Border>
+                            </Grid>
+
+                            <!-- Non-Convergence Notice when Max Iterations Reached -->
+                            <Border Grid.Row="1"
+                                    Margin="0,12,0,0"
+                                    Background="{StaticResource BadgePinkBgBrush}"
+                                    BorderBrush="{StaticResource BadgePinkBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="12,8">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasConverged}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Text="Convergence was not achieved within the maximum iteration limit. The value above is the latest approximation."
+                                           FontSize="12.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource BadgePinkTextBrush}"
+                                           TextWrapping="Wrap" />
+                            </Border>
+
+                            <!-- Result Metadata Metrics -->
+                            <Grid Grid.Row="2" Margin="0,16,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0"
+                                        Background="#FFFFFF"
+                                        BorderBrush="{StaticResource BorderBrushSoft}"
+                                        BorderThickness="1"
+                                        CornerRadius="10"
+                                        Padding="14,9">
+                                    <StackPanel>
+                                        <TextBlock Text="Iterations"
+                                                   FontSize="11.5"
+                                                   Foreground="{StaticResource MutedPlumTextBrush}" />
+                                        <TextBlock Text="{Binding IterationCount}"
+                                                   FontSize="15"
+                                                   FontWeight="Bold"
+                                                   FontFamily="Consolas"
+                                                   Foreground="{StaticResource DarkPlumTextBrush}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Grid.Column="2"
+                                        Background="#FFFFFF"
+                                        BorderBrush="{StaticResource BorderBrushSoft}"
+                                        BorderThickness="1"
+                                        CornerRadius="10"
+                                        Padding="14,9">
+                                    <StackPanel>
+                                        <TextBlock Text="Display Precision"
+                                                   FontSize="11.5"
+                                                   Foreground="{StaticResource MutedPlumTextBrush}" />
+                                        <TextBlock Text="{Binding PrecisionLabel}"
+                                                   FontSize="14"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource DarkPlumTextBrush}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Grid.Column="4"
+                                        Background="#FFFFFF"
+                                        BorderBrush="{StaticResource BorderBrushSoft}"
+                                        BorderThickness="1"
+                                        CornerRadius="10"
+                                        Padding="14,9">
+                                    <StackPanel>
+                                        <TextBlock Text="Stop Reason"
+                                                   FontSize="11.5"
+                                                   Foreground="{StaticResource MutedPlumTextBrush}" />
+                                        <TextBlock Text="{Binding StopReason}"
+                                                   FontSize="13"
+                                                   FontWeight="Medium"
+                                                   Foreground="{StaticResource DarkPlumTextBrush}"
+                                                   TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <!-- Sign-Change Validation Panel -->
+                    <Border Margin="0,0,0,16"
+                            Style="{StaticResource DashboardCardStyle}"
+                            Visibility="{Binding HasSignChangeInfo, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0"
+                                           Text="Sign-Change Validation"
+                                           Style="{StaticResource SectionTitleStyle}" />
+
+                                <Border Grid.Column="1"
+                                        CornerRadius="10"
+                                        Padding="10,4"
+                                        BorderThickness="1">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="{StaticResource ErrorBackgroundBrush}" />
+                                            <Setter Property="BorderBrush" Value="{StaticResource ErrorBorderBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasValidSignChange}" Value="True">
+                                                    <Setter Property="Background" Value="{StaticResource BadgeLavenderBgBrush}" />
+                                                    <Setter Property="BorderBrush" Value="{StaticResource BadgeLavenderBorderBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock FontSize="12" FontWeight="SemiBold">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="Invalid Interval" />
+                                                <Setter Property="Foreground" Value="{StaticResource ErrorTextBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding HasValidSignChange}" Value="True">
+                                                        <Setter Property="Text" Value="Valid Bracket" />
+                                                        <Setter Property="Foreground" Value="{StaticResource BadgeLavenderTextBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Border>
+                            </Grid>
+
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="1.4*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0"
+                                        Background="{StaticResource StepCardBgBrush}"
+                                        BorderBrush="{StaticResource BorderBrushSoft}"
+                                        BorderThickness="1"
+                                        CornerRadius="9"
+                                        Padding="12,8">
+                                    <TextBlock FontFamily="Consolas" FontSize="13" Foreground="{StaticResource DarkPlumTextBrush}">
+                                        <Run Text="f(X₀) = " FontWeight="SemiBold" />
+                                        <Run Text="{Binding FormattedInitialFX0, Mode=OneWay}" />
+                                    </TextBlock>
+                                </Border>
+
+                                <Border Grid.Column="2"
+                                        Background="{StaticResource StepCardBgBrush}"
+                                        BorderBrush="{StaticResource BorderBrushSoft}"
+                                        BorderThickness="1"
+                                        CornerRadius="9"
+                                        Padding="12,8">
+                                    <TextBlock FontFamily="Consolas" FontSize="13" Foreground="{StaticResource DarkPlumTextBrush}">
+                                        <Run Text="f(Xₐ) = " FontWeight="SemiBold" />
+                                        <Run Text="{Binding FormattedInitialFXa, Mode=OneWay}" />
+                                    </TextBlock>
+                                </Border>
+
+                                <Border Grid.Column="4"
+                                        Background="{StaticResource StepCardBgBrush}"
+                                        BorderBrush="{StaticResource BorderBrushSoft}"
+                                        BorderThickness="1"
+                                        CornerRadius="9"
+                                        Padding="12,8">
+                                    <TextBlock Text="{Binding SignChangeConditionExpression}"
+                                               FontFamily="Consolas"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource DarkPlumTextBrush}"
+                                               TextWrapping="Wrap" />
+                                </Border>
+                            </Grid>
+
+                            <TextBlock Text="{Binding SignChangeExplanation}"
+                                       FontSize="13"
+                                       TextWrapping="Wrap">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{StaticResource ErrorTextBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasValidSignChange}" Value="True">
+                                                <Setter Property="Foreground" Value="{StaticResource MutedPlumTextBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Iteration Summary Table -->
+                    <Border Margin="0,0,0,16"
+                            Style="{StaticResource DashboardCardStyle}"
+                            Visibility="{Binding HasIterations, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0"
+                                           Text="Iteration Summary Table"
+                                           Style="{StaticResource SectionTitleStyle}" />
+                                <TextBlock Grid.Column="1"
+                                           Text="Full double precision internally; rounded for display only"
+                                           FontSize="12"
+                                           Foreground="{StaticResource MutedPlumTextBrush}"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+
+                            <DataGrid ItemsSource="{Binding Iterations}"
+                                      Style="{StaticResource IterationDataGridStyle}"
+                                      MaxHeight="340">
+                                <DataGrid.Columns>
+                                    <!-- 1. n -->
+                                    <DataGridTemplateColumn Header="n" Width="56">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding IterationNumber}"
+                                                           FontFamily="Consolas"
+                                                           FontWeight="SemiBold"
+                                                           FontSize="12.5"
+                                                           Foreground="{StaticResource DarkPlumTextBrush}"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <!-- 2. xₙ -->
+                                    <DataGridTemplateColumn Header="xₙ" Width="120">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Style="{StaticResource NumericCellTextStyle}">
+                                                    <TextBlock.Text>
+                                                        <MultiBinding Converter="{StaticResource DecimalFormatConverter}">
+                                                            <Binding Path="Xn" />
+                                                            <Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" />
+                                                        </MultiBinding>
+                                                    </TextBlock.Text>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <!-- 3. f(xₙ) -->
+                                    <DataGridTemplateColumn Header="f(xₙ)" Width="125">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Style="{StaticResource NumericCellTextStyle}">
+                                                    <TextBlock.Text>
+                                                        <MultiBinding Converter="{StaticResource DecimalFormatConverter}">
+                                                            <Binding Path="FXn" />
+                                                            <Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" />
+                                                        </MultiBinding>
+                                                    </TextBlock.Text>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <!-- 4. xₙ - xₐ -->
+                                    <DataGridTemplateColumn Header="xₙ - xₐ" Width="125">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Style="{StaticResource NumericCellTextStyle}">
+                                                    <TextBlock.Text>
+                                                        <MultiBinding Converter="{StaticResource DecimalFormatConverter}">
+                                                            <Binding Path="XDifference" />
+                                                            <Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" />
+                                                        </MultiBinding>
+                                                    </TextBlock.Text>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <!-- 5. f(xₙ) - f(xₐ) -->
+                                    <DataGridTemplateColumn Header="f(xₙ) - f(xₐ)" Width="135">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Style="{StaticResource NumericCellTextStyle}">
+                                                    <TextBlock.Text>
+                                                        <MultiBinding Converter="{StaticResource DecimalFormatConverter}">
+                                                            <Binding Path="FDifference" />
+                                                            <Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" />
+                                                        </MultiBinding>
+                                                    </TextBlock.Text>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <!-- 6. xₙ₊₁ -->
+                                    <DataGridTemplateColumn Header="xₙ₊₁" Width="125">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Style="{StaticResource NumericCellTextStyle}" FontWeight="SemiBold">
+                                                    <TextBlock.Text>
+                                                        <MultiBinding Converter="{StaticResource DecimalFormatConverter}">
+                                                            <Binding Path="XNext" />
+                                                            <Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" />
+                                                        </MultiBinding>
+                                                    </TextBlock.Text>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <!-- 7. |xₙ₊₁ - xₙ| -->
+                                    <DataGridTemplateColumn Header="|xₙ₊₁ - xₙ|" Width="130">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Style="{StaticResource NumericCellTextStyle}">
+                                                    <TextBlock.Text>
+                                                        <MultiBinding Converter="{StaticResource DecimalFormatConverter}">
+                                                            <Binding Path="AbsoluteError" />
+                                                            <Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" />
+                                                        </MultiBinding>
+                                                    </TextBlock.Text>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <!-- 8. Remarks -->
+                                    <DataGridTemplateColumn Header="Remarks" Width="96">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Border CornerRadius="8"
+                                                        Padding="10,2"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"
+                                                        BorderThickness="1">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Background" Value="{StaticResource BadgePinkBgBrush}" />
+                                                            <Setter Property="BorderBrush" Value="{StaticResource BadgePinkBorderBrush}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsConverged}" Value="True">
+                                                                    <Setter Property="Background" Value="{StaticResource BadgeLavenderBgBrush}" />
+                                                                    <Setter Property="BorderBrush" Value="{StaticResource BadgeLavenderBorderBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <TextBlock Text="{Binding Remark}"
+                                                               FontSize="12"
+                                                               FontWeight="SemiBold">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="{StaticResource BadgePinkTextBrush}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsConverged}" Value="True">
+                                                                        <Setter Property="Foreground" Value="{StaticResource BadgeLavenderTextBrush}" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Border>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Step-by-Step Solution Breakdown -->
+                    <Border Style="{StaticResource DashboardCardStyle}"
+                            Visibility="{Binding HasIterations, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel>
+                            <TextBlock Text="Step-by-Step Solution Breakdown"
+                                       Style="{StaticResource SectionTitleStyle}"
+                                       Margin="0,0,0,4" />
+                            <TextBlock Text="Expand any iteration to inspect the full Regula Falsi substitution and stopping check."
+                                       FontSize="12.5"
+                                       Foreground="{StaticResource MutedPlumTextBrush}"
+                                       Margin="0,0,0,14" />
+
+                            <ScrollViewer MaxHeight="480"
+                                          VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Disabled">
+                                <ItemsControl ItemsSource="{Binding Iterations}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{StaticResource StepCardBgBrush}"
+                                                    BorderBrush="{StaticResource BorderBrushSoft}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="10"
+                                                    Margin="0,0,4,10"
+                                                    Padding="12,8">
+                                                <Expander Foreground="{StaticResource DarkPlumTextBrush}"
+                                                          IsExpanded="False">
+                                                    <Expander.Header>
+                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <TextBlock FontSize="13.5"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="{StaticResource DarkPlumTextBrush}">
+                                                                <Run Text="Iteration " />
+                                                                <Run Text="{Binding IterationNumber, Mode=OneWay}" />
+                                                            </TextBlock>
+                                                            <TextBlock FontSize="12.5"
+                                                                       FontFamily="Consolas"
+                                                                       Foreground="{StaticResource MutedPlumTextBrush}"
+                                                                       Margin="12,1,0,0">
+                                                                <Run Text="xₙ₊₁ = " />
+                                                                <Run>
+                                                                    <Run.Text>
+                                                                        <MultiBinding Converter="{StaticResource DecimalFormatConverter}">
+                                                                            <Binding Path="XNext" />
+                                                                            <Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" />
+                                                                        </MultiBinding>
+                                                                    </Run.Text>
+                                                                </Run>
+                                                            </TextBlock>
+                                                        </StackPanel>
+                                                    </Expander.Header>
+
+                                                    <StackPanel Margin="8,12,8,6">
+                                                        <!-- Step 1 -->
+                                                        <TextBlock Text="Step 1 — Evaluate the bracket"
+                                                                   FontSize="13"
+                                                                   FontWeight="Bold"
+                                                                   Foreground="{StaticResource AccentPinkDeepBrush}"
+                                                                   Margin="0,0,0,6" />
+                                                        <Border Background="#FFFFFF"
+                                                                BorderBrush="{StaticResource BorderBrushSoft}"
+                                                                BorderThickness="1"
+                                                                CornerRadius="8"
+                                                                Padding="12,8"
+                                                                Margin="0,0,0,12">
+                                                            <StackPanel>
+                                                                <TextBlock Style="{StaticResource FormulaLineStyle}">
+                                                                    <Run Text="xₙ = " /><Run><Run.Text><MultiBinding Converter="{StaticResource DecimalFormatConverter}"><Binding Path="Xn" /><Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" /></MultiBinding></Run.Text></Run>
+                                                                </TextBlock>
+                                                                <TextBlock Style="{StaticResource FormulaLineStyle}">
+                                                                    <Run Text="f(xₙ) = " /><Run><Run.Text><MultiBinding Converter="{StaticResource DecimalFormatConverter}"><Binding Path="FXn" /><Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" /></MultiBinding></Run.Text></Run>
+                                                                </TextBlock>
+                                                                <TextBlock Style="{StaticResource FormulaLineStyle}">
+                                                                    <Run Text="xₐ = " /><Run><Run.Text><MultiBinding Converter="{StaticResource DecimalFormatConverter}"><Binding Path="Xa" /><Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" /></MultiBinding></Run.Text></Run>
+                                                                </TextBlock>
+                                                                <TextBlock Style="{StaticResource FormulaLineStyle}">
+                                                                    <Run Text="f(xₐ) = " /><Run><Run.Text><MultiBinding Converter="{StaticResource DecimalFormatConverter}"><Binding Path="FXa" /><Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" /></MultiBinding></Run.Text></Run>
+                                                                </TextBlock>
+                                                            </StackPanel>
+                                                        </Border>
+
+                                                        <!-- Step 2 -->
+                                                        <TextBlock Text="Step 2 — Calculate the differences"
+                                                                   FontSize="13"
+                                                                   FontWeight="Bold"
+                                                                   Foreground="{StaticResource AccentPinkDeepBrush}"
+                                                                   Margin="0,0,0,6" />
+                                                        <Border Background="#FFFFFF"
+                                                                BorderBrush="{StaticResource BorderBrushSoft}"
+                                                                BorderThickness="1"
+                                                                CornerRadius="8"
+                                                                Padding="12,8"
+                                                                Margin="0,0,0,12">
+                                                            <StackPanel>
+                                                                <TextBlock Style="{StaticResource FormulaLineStyle}">
+                                                                    <Run Text="xₙ - xₐ = " /><Run><Run.Text><MultiBinding Converter="{StaticResource DecimalFormatConverter}"><Binding Path="Xn" /><Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" /></MultiBinding></Run.Text></Run><Run Text=" - (" /><Run><Run.Text><MultiBinding Converter="{StaticResource DecimalFormatConverter}"><Binding Path="Xa" /><Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" /></MultiBinding></Run.Text></Run><Run Text=") = " /><Run FontWeight="SemiBold"><Run.Text><MultiBinding Converter="{StaticResource DecimalFormatConverter}"><Binding Path="XDifference" /><Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" /></MultiBinding></Run.Text></Run>
+                                                                </TextBlock>
+
+                                                                <TextBlock Style="{StaticResource FormulaLineStyle}" Margin="0,8,0,2" Text="f(xₙ) - f(xₐ)" />
+                                                                <TextBlock Style="{StaticResource FormulaLineStyle}">
+                                                                    <Run Text="= " /><Run><Run.Text><MultiBinding Converter="{StaticResource DecimalFormatConverter}"><Binding Path="FXn" /><Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" /></MultiBinding></Run.Text></Run><Run Text=" - (" /><Run><Run.Text><MultiBinding Converter="{StaticResource DecimalFormatConverter}"><Binding Path="FXa" /><Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" /></MultiBinding></Run.Text></Run><Run Text=")" />
+                                                                </TextBlock>
+                                                                <TextBlock Style="{StaticResource FormulaLineStyle}" FontWeight="SemiBold">
+                                                                    <Run Text="= " /><Run><Run.Text><MultiBinding Converter="{StaticResource DecimalFormatConverter}"><Binding Path="FDifference" /><Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" /></MultiBinding></Run.Text></Run>
+                                                                </TextBlock>
+                                                            </StackPanel>
+                                                        </Border>
+
+                                                        <!-- Step 3 -->
+                                                        <TextBlock Text="Step 3 — Apply Regula Falsi"
+                                                                   FontSize="13"
+                                                                   FontWeight="Bold"
+                                                                   Foreground="{StaticResource AccentPinkDeepBrush}"
+                                                                   Margin="0,0,0,6" />
+                                                        <Border Background="#FFFFFF"
+                                                                BorderBrush="{StaticResource BorderBrushSoft}"
+                                                                BorderThickness="1"
+                                                                CornerRadius="8"
+                                                                Padding="12,8"
+                                                                Margin="0,0,0,12">
+                                                            <StackPanel>
+                                                                <TextBlock Style="{StaticResource FormulaLineStyle}"
+                                                                           Foreground="{StaticResource MutedPlumTextBrush}"
+                                                                           Text="xₙ₊₁ = xₙ - f(xₙ) × ((xₙ - xₐ) / (f(xₙ) - f(xₐ)))" />
+
+                                                                <TextBlock Style="{StaticResource FormulaLineStyle}" Margin="0,8,0,2" Text="xₙ₊₁" />
+                                                                <TextBlock Style="{StaticResource FormulaLineStyle}">
+                                                                    <Run Text="= " /><Run><Run.Text><MultiBinding Converter="{StaticResource DecimalFormatConverter}"><Binding Path="Xn" /><Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" /></MultiBinding></Run.Text></Run><Run Text=" - (" /><Run><Run.Text><MultiBinding Converter="{StaticResource DecimalFormatConverter}"><Binding Path="FXn" /><Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" /></MultiBinding></Run.Text></Run><Run Text=") × ((" /><Run><Run.Text><MultiBinding Converter="{StaticResource DecimalFormatConverter}"><Binding Path="XDifference" /><Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" /></MultiBinding></Run.Text></Run><Run Text=") / (" /><Run><Run.Text><MultiBinding Converter="{StaticResource DecimalFormatConverter}"><Binding Path="FDifference" /><Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" /></MultiBinding></Run.Text></Run><Run Text="))" />
+                                                                </TextBlock>
+                                                                <TextBlock Style="{StaticResource FormulaLineStyle}" FontWeight="SemiBold">
+                                                                    <Run Text="= " /><Run><Run.Text><MultiBinding Converter="{StaticResource DecimalFormatConverter}"><Binding Path="XNext" /><Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" /></MultiBinding></Run.Text></Run>
+                                                                </TextBlock>
+
+                                                                <TextBlock Style="{StaticResource FormulaLineStyle}" Margin="0,8,0,2">
+                                                                    <Run Text="f(xₙ₊₁) = f(" /><Run><Run.Text><MultiBinding Converter="{StaticResource DecimalFormatConverter}"><Binding Path="XNext" /><Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" /></MultiBinding></Run.Text></Run><Run Text=") = " /><Run FontWeight="SemiBold"><Run.Text><MultiBinding Converter="{StaticResource DecimalFormatConverter}"><Binding Path="FXNext" /><Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" /></MultiBinding></Run.Text></Run>
+                                                                </TextBlock>
+                                                            </StackPanel>
+                                                        </Border>
+
+                                                        <!-- Step 4 -->
+                                                        <TextBlock Text="Step 4 — Check the stopping condition"
+                                                                   FontSize="13"
+                                                                   FontWeight="Bold"
+                                                                   Foreground="{StaticResource AccentPinkDeepBrush}"
+                                                                   Margin="0,0,0,6" />
+                                                        <Border Background="#FFFFFF"
+                                                                BorderBrush="{StaticResource BorderBrushSoft}"
+                                                                BorderThickness="1"
+                                                                CornerRadius="8"
+                                                                Padding="12,8">
+                                                            <StackPanel>
+                                                                <TextBlock Style="{StaticResource FormulaLineStyle}" Text="|xₙ₊₁ - xₙ|" />
+                                                                <TextBlock Style="{StaticResource FormulaLineStyle}">
+                                                                    <Run Text="= |" /><Run><Run.Text><MultiBinding Converter="{StaticResource DecimalFormatConverter}"><Binding Path="XNext" /><Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" /></MultiBinding></Run.Text></Run><Run Text=" - (" /><Run><Run.Text><MultiBinding Converter="{StaticResource DecimalFormatConverter}"><Binding Path="Xn" /><Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" /></MultiBinding></Run.Text></Run><Run Text=")|" />
+                                                                </TextBlock>
+                                                                <TextBlock Style="{StaticResource FormulaLineStyle}" FontWeight="SemiBold">
+                                                                    <Run Text="= " /><Run><Run.Text><MultiBinding Converter="{StaticResource DecimalFormatConverter}"><Binding Path="AbsoluteError" /><Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" /></MultiBinding></Run.Text></Run>
+                                                                </TextBlock>
+
+                                                                <!-- Shown when AbsoluteError <= Tolerance -->
+                                                                <TextBlock FontFamily="Consolas"
+                                                                           FontSize="12.5"
+                                                                           FontWeight="Bold"
+                                                                           Foreground="{StaticResource BadgeLavenderTextBrush}"
+                                                                           Margin="0,6,0,0">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding IsConverged}" Value="True">
+                                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                    <Run><Run.Text><MultiBinding Converter="{StaticResource DecimalFormatConverter}"><Binding Path="AbsoluteError" /><Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" /></MultiBinding></Run.Text></Run><Run Text=" &lt;= " /><Run><Run.Text><MultiBinding Converter="{StaticResource DecimalFormatConverter}"><Binding Path="Tolerance" /><Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" /></MultiBinding></Run.Text></Run><Run Text=" — Stop" />
+                                                                </TextBlock>
+
+                                                                <!-- Shown when AbsoluteError > Tolerance -->
+                                                                <TextBlock FontFamily="Consolas"
+                                                                           FontSize="12.5"
+                                                                           FontWeight="Bold"
+                                                                           Foreground="{StaticResource BadgePinkTextBrush}"
+                                                                           Margin="0,6,0,0">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding IsConverged}" Value="False">
+                                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                    <Run><Run.Text><MultiBinding Converter="{StaticResource DecimalFormatConverter}"><Binding Path="AbsoluteError" /><Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" /></MultiBinding></Run.Text></Run><Run Text=" &gt; " /><Run><Run.Text><MultiBinding Converter="{StaticResource DecimalFormatConverter}"><Binding Path="Tolerance" /><Binding Path="DataContext.DecimalPlaces" RelativeSource="{RelativeSource AncestorType=Window}" /></MultiBinding></Run.Text></Run><Run Text=" — Continue" />
+                                                                </TextBlock>
+
+                                                                <!-- Exact root note when f(xₙ₊₁) == 0 -->
+                                                                <TextBlock FontFamily="Consolas"
+                                                                           FontSize="12.5"
+                                                                           FontWeight="Bold"
+                                                                           Foreground="{StaticResource BadgeLavenderTextBrush}"
+                                                                           Margin="0,4,0,0"
+                                                                           Text="f(xₙ₊₁) = 0 — Exact Root Found (Stop)"
+                                                                           Visibility="{Binding IsExactRoot, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </StackPanel>
+                                                </Expander>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Window>

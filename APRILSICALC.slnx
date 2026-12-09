@@ -1,4 +1,4 @@
 <Solution>
-  <Project Path="APRILSI.Application/APRILSI.Application.csproj" />
   <Project Path="APRILSI.Functions/APRILSI.Functions.csproj" />
+  <Project Path="APRILSI/APRILSI.csproj" Id="ac5b9ae8-bd28-4f15-a4ee-599f3fe5814c" />
 </Solution>
