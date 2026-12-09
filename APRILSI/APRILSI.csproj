@@ -6,7 +6,12 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <ApplicationIcon>qqq.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="qqq.ico" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\APRILSI.Functions\APRILSI.Functions.csproj" />
